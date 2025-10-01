@@ -1,119 +1,162 @@
-# Welcome to the AI Pulse Chatbot wiki! This guide helps you set up, train, customize, and extend the chatbot.
+# AI Pulse Wiki
 
+## Overview
+AI Pulse is an intelligent chatbot assistant built with PyTorch and NLTK that uses neural networks for intent classification and natural language processing.
 
-# Project Structure
+## Table of Contents
+1. [Architecture](#architecture)
+2. [Installation Guide](#installation-guide)
+3. [Usage Instructions](#usage-instructions)
+4. [Customization](#customization)
+5. [Training Process](#training-process)
+6. [Troubleshooting](#troubleshooting)
+
+## Architecture
+
+### Core Components
+
+#### 1. ChatbotModel (Neural Network)
+- **3-Layer Feedforward Network**:
+  - Input Layer: Vocabulary size (65 features)
+  - Hidden Layer 1: 128 neurons with ReLU activation
+  - Hidden Layer 2: 64 neurons with ReLU activation  
+  - Output Layer: Number of intents (6 classes)
+- **Regularization**: Dropout (0.5) to prevent overfitting
+- **Activation**: ReLU for hidden layers
+
+#### 2. ChatbotAssistant (Main Class)
+- **Text Processing**: Tokenization and lemmatization using NLTK
+- **Feature Extraction**: Bag-of-words representation
+- **Intent Classification**: Neural network prediction
+- **Response Management**: Dynamic response selection
+
+#### 3. Data Flow
 ```
-chatbot/
-├── chatbot/              # Core modules
-│   ├── __init__.py
-│   ├── model.py          # Neural network definition
-│   ├── data_processor.py # Text preprocessing & intent parsing
-│   ├── assistant.py      # Main chatbot logic
-│   └── utils.py          # Custom action functions
-├── intents.json          # Training data (patterns & responses)
-├── train.py              # Model training script
-├── chat.py               # Interactive chat interface
-├── requirements.txt      # Dependencies
-└── README.md             # Quick start guide
+User Input → Tokenize → Lemmatize → Bag-of-Words → Neural Network → Intent Classification → Response Generation
 ```
 
----
+## Installation Guide
 
-## ⚙️ Installation
+### Prerequisites
+- Python 3.7+
+- pip package manager
+- 1GB+ free disk space
 
-1. **Clone the repo**
+### Step-by-Step Installation
+
+1. **Clone Repository**
    ```bash
-   git clone https://github.com/your-username/ai-pulse-chatbot.git
-   cd ai-pulse-chatbot
+   git clone https://github.com/Mualaadin/AI-Pulse.git
+   cd AI-Pulse
    ```
 
-2. **Install dependencies**
+2. **Install Dependencies**
    ```bash
-   pip install -r requirements.txt
+   pip install torch nltk numpy
    ```
 
-> 💡 **Note**: NLTK data (`punkt`, `wordnet`) is downloaded automatically on first run.
+3. **Verify Installation**
+   ```bash
+   python -c "import torch, nltk, numpy; print('All dependencies installed successfully!')"
+   ```
 
----
+### File Structure
+```
+AI-Pulse/
+├── main.py              # Main application entry point
+├── intents.json         # Intent definitions and training data
+├── chatbot_model.pth    # Trained PyTorch model weights
+├── dimensions.json      # Model configuration and vocabulary
+└── README.md           # Project documentation
+```
 
-## 🧠 Training the Model
+## Usage Instructions
 
-1. **Prepare `intents.json`**  
-   Define your intents with `tag`, `patterns`, and `responses`:
+### Running the Chatbot
+
+1. **Using Pre-trained Model** (Recommended for first-time users)
+   ```bash
+   python main.py
+   ```
+
+2. **Training New Model** (For customization)
+   - Uncomment the training section in `main.py`
+   - Run: `python main.py`
+
+### Interactive Session Example
+```
+AI Pulse is ready! Type '/quit' to exit.
+You: Hello
+AI Pulse: Hello! I'm AI Pulse, how can I help you today?
+You: What's your name?
+AI Pulse: I'm AI Pulse, your friendly chatbot assistant!
+You: What are my stocks?
+AI Pulse: Here are your stocks!
+Your stocks: AAPL, META, NVDA
+You: /quit
+```
+
+### Available Intents
+- **greeting**: Handle hello, hi, greetings
+- **goodbye**: Handle exit conversations
+- **programming**: Explain programming concepts
+- **resource**: Suggest learning resources
+- **stocks**: Display stock portfolio (demo function)
+- **name**: Identify the chatbot
+
+## Customization
+
+### Adding New Intents
+
+1. **Edit `intents.json`**:
    ```json
    {
-     "intents": [
-       {
-         "tag": "greeting",
-         "patterns": ["Hi", "Hello", "Hey"],
-         "responses": ["Hello!", "Hi there!"]
-       }
+     "tag": "weather",
+     "patterns": [
+       "What's the weather?",
+       "Is it raining?",
+       "Weather forecast"
+     ],
+     "responses": [
+       "I can't check weather right now.",
+       "You should check a weather app!"
      ]
    }
    ```
 
-2. **Train the model**
-   ```bash
-   python train.py
-   ```
-   - Outputs: `chatbot_model.pth` (weights) and `dimensions.json` (model config)
-   - Default: 200 epochs, learning rate = 0.001
+2. **Retrain the Model**:
+   - Uncomment training section in `main.py`
+   - Run the application
 
----
+### Adding Custom Functions
 
-## 💬 Running the Chatbot
-
-Start the interactive CLI:
-```bash
-python chat.py
-```
-- Type `/quit` to exit
-- The bot loads pre-trained weights and responds based on intent classification
-
----
-
-## 🛠️ Adding Custom Functions
-
-Map intent tags to Python functions:
-
-1. **Define a function** in `chatbot/utils.py`:
+1. **Define Function in `main.py`**:
    ```python
    def get_weather():
-       print("🌤️ Current weather: Sunny, 24°C")
+       print("Weather function triggered!")
+       # Add your weather API logic here
    ```
 
-2. **Register it** in `chat.py` or `train.py`:
+2. **Map to Intent**:
    ```python
-   from chatbot.utils import get_weather
-
-   assistant = ChatbotAssistant(
-       'intents.json',
-       function_mappings={'weather': get_weather}  # 'weather' = intent tag
-   )
+   assistant = ChatbotAssistant(INTENTS_FILE, {
+       'stocks': get_stocks,
+       'weather': get_weather
+   })
    ```
 
-> When the user triggers the `weather` intent, `get_weather()` executes before the response is shown.
+### Model Parameters Tuning
 
----
+**In `train_model()` method**:
+- `epochs`: Increase for better accuracy (100-500)
+- `lr`: Learning rate (0.001 recommended)
+- `batch_size`: Training batch size (8 default)
 
-## 📦 Dependencies
+## Training Process
 
-- **Python 3.8+**
-- `torch >= 2.0`
-- `nltk >= 3.8`
-- `numpy >= 1.21`
+### Data Preparation
+1. **Tokenization**: Split text into words using NLTK
+2. **Lemmatization**: Reduce words to base forms (e.g., "running" → "run")
+3. **Vocabulary Building**: Create unique word list from all patterns
+4. **Bag-of-Words**: Convert text to binary feature vectors
 
-See [`requirements.txt`](https://github.com/your-username/ai-pulse-chatbot/blob/main/requirements.txt) for exact versions.
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m 'Add feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-
-> 💡 **Tip**: For production use, consider replacing the bag-of-words approach with embeddings (e.g., BERT) for better accuracy.
